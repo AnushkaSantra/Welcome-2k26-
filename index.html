@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Welcome 2026 🎉</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* BODY */
+body {
+  height: 100vh;
+  background: radial-gradient(circle at top, #1a0040, #000);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  color: white;
+}
+
+/* FIREWORKS CANVAS */
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+/* NEW YEAR CARD */
+.card {
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(14px);
+  border-radius: 22px;
+  padding: 35px;
+  width: 90%;
+  max-width: 720px;
+  text-align: center;
+  border: 2px solid rgba(0,255,255,0.8);
+  box-shadow:
+    0 0 20px rgba(0,255,255,0.6),
+    0 0 40px rgba(255,0,255,0.4);
+  animation: borderGlow 3s infinite alternate;
+}
+
+/* BORDER GLOW */
+@keyframes borderGlow {
+  from {
+    border-color: rgba(0,255,255,0.7);
+    box-shadow:
+      0 0 15px rgba(0,255,255,0.6),
+      0 0 30px rgba(255,0,255,0.4);
+  }
+  to {
+    border-color: rgba(255,0,255,0.9);
+    box-shadow:
+      0 0 25px rgba(255,0,255,0.8),
+      0 0 50px rgba(0,255,255,0.6);
+  }
+}
+
+/* TITLE */
+h1 {
+  font-size: 3rem;
+  text-shadow: 0 0 20px #ff00ff, 0 0 40px #00ffff;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 10px #ff00ff; }
+  to   { text-shadow: 0 0 35px #00ffff; }
+}
+
+.subtitle {
+  margin: 12px 0 25px;
+  opacity: 0.85;
+}
+
+/* INPUTS */
+input {
+  padding: 12px;
+  width: 65%;
+  max-width: 300px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+}
+
+/* BUTTON */
+button {
+  padding: 12px 18px;
+  margin-left: 8px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  background: linear-gradient(45deg, #ff00ff, #00ffff);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 15px #00ffff;
+}
+
+/* WISH WALL */
+.wish-wall {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.wish {
+  background: rgba(255,255,255,0.18);
+  padding: 12px;
+  border-radius: 12px;
+  width: 180px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* MY GOALS HEADING ONLY */
+.goals h2 {
+  text-align: center;       /* Center horizontally */
+  position: relative;       /* Needed to shift without affecting layout */
+  top: -15px;               /* Move heading slightly up */
+}
+
+/* GOALS SECTION */
+.goals {
+  margin-top: 20px;   
+}
+
+ul {
+  list-style: none;
+  margin-top: 10px;
+}
+
+li {
+  margin: 6px 0;
+}
+
+/* MOBILE */
+@media(max-width:600px) {
+  h1 { font-size: 2.2rem; }
+  input { width: 100%; margin-bottom: 10px; }
+  button { margin-left: 0; margin-top: 5px; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="card">
+  <h1>🎉 Welcome 2026 🎉</h1>
+  <p class="subtitle">New year • New goals • New memories</p>
+
+  <div>
+    <input id="wishInput" placeholder="Write your wish for 2026 ✨">
+    <button onclick="addWish()">Add Wish</button>
+  </div>
+
+  <div id="wishWall" class="wish-wall"></div>
+
+  <div class="goals">
+    <h2>🎯 My Goals for 2026</h2>
+    <input id="goalInput" placeholder="Add a goal">
+    <button onclick="addGoal()">Add Goal</button>
+    <ul id="goalList"></ul>
+  </div>
+</div>
+
+<script>
+/* ADD WISH */
+function addWish() {
+  const input = document.getElementById("wishInput");
+  if (!input.value.trim()) return;
+  const d = document.createElement("div");
+  d.className = "wish";
+  d.textContent = input.value;
+  document.getElementById("wishWall").appendChild(d);
+  input.value = "";
+}
+
+/* ADD GOAL */
+function addGoal() {
+  const input = document.getElementById("goalInput");
+  if (!input.value.trim()) return;
+  const li = document.createElement("li");
+  li.innerHTML = '<input type="checkbox"> ' + input.value;
+  document.getElementById("goalList").appendChild(li);
+  input.value = "";
+}
+
+/* FIREWORKS */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+let fireworks = [];
+let particles = [];
+
+function resize() {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+}
+resize();
+window.onresize = resize;
+
+class Firework {
+  constructor(x, y, targetY) {
+    this.x = x;
+    this.y = y;
+    this.targetY = targetY;
+    this.speed = 5 + Math.random() * 3;
+    this.exploded = false;
+    this.color = `hsl(${Math.random()*360}, 100%, 60%)`;
+  }
+  update() {
+    this.y -= this.speed;
+    if(this.y <= this.targetY && !this.exploded) {
+      this.explode();
+      this.exploded = true;
+    }
+  }
+  explode() {
+    const count = 30 + Math.random() * 30;
+    for(let i = 0; i < count; i++) {
+      particles.push(new Particle(this.x, this.y, this.color));
+    }
+  }
+  draw() {
+    if(!this.exploded) {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 3, 0, Math.PI*2);
+      ctx.fillStyle = this.color;
+      ctx.fill();
+    }
+  }
+}
+
+class Particle {
+  constructor(x, y, color) {
+    this.x = x;
+    this.y = y;
+    this.color = color;
+    this.speed = Math.random()*5 + 1;
+    this.angle = Math.random()*Math.PI*2;
+    this.alpha = 1;
+    this.decay = 0.02 + Math.random()*0.02;
+  }
+  update() {
+    this.x += this.speed * Math.cos(this.angle);
+    this.y += this.speed * Math.sin(this.angle);
+    this.alpha -= this.decay;
+  }
+  draw() {
+    ctx.globalAlpha = this.alpha;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, 2, 0, Math.PI*2);
+    ctx.fillStyle = this.color;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function animate() {
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  if(Math.random() < 0.05) {
+    fireworks.push(new Firework(Math.random()*canvas.width, canvas.height, Math.random()*canvas.height/2));
+  }
+
+  fireworks.forEach((fw, i) => {
+    fw.update();
+    fw.draw();
+    if(fw.exploded) fireworks.splice(i,1);
+  });
+
+  particles.forEach((p, i) => {
+    p.update();
+    p.draw();
+    if(p.alpha <= 0) particles.splice(i,1);
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
